@@ -1,4 +1,4 @@
-package br.com.unipds;
+package br.com.unipds.service;
 
 public class BookGeneratorFactory {
     public BookGenerator create(String formato) {

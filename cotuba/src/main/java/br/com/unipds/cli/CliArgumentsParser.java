@@ -1,4 +1,4 @@
-package br.com.unipds;
+package br.com.unipds.cli;
 
 import org.apache.commons.cli.*;
 
