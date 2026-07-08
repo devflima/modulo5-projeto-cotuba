@@ -1,6 +1,8 @@
 package br.com.unipds.service;
 
 import br.com.unipds.domain.Ebook;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Named;
 import nl.siegmann.epublib.domain.Author;
 import nl.siegmann.epublib.domain.Book;
 import nl.siegmann.epublib.domain.GuideReference;
@@ -11,6 +13,8 @@ import nl.siegmann.epublib.service.MediatypeService;
 import java.io.IOException;
 import java.nio.file.Files;
 
+@ApplicationScoped
+@Named("epub")
 public class EpubBookGenerator implements BookGenerator {
     @Override
     public void generate(Ebook  ebook) {
