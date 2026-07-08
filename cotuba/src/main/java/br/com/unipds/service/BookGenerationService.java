@@ -48,18 +48,31 @@ public class BookGenerationService {
 
         FormatEbook format = FormatEbook.getString(args.getFormat());
 
-        Path outputFile = args.getOutput() != null
-                ? Paths.get(args.getOutput())
-                : Paths.get("book." + format.name().toLowerCase());
+        Path outputFile;
+        String extension = format.name().toLowerCase();
 
-        Ebook ebook = new Ebook(format, outputFile);
+        if (args.getOutput() != null) {
+            String outputStr = args.getOutput();
+            if (!outputStr.endsWith("." + extension) && !format.equals(FormatEbook.HTML)) {
+                outputStr += "." + extension;
+            }
+            outputFile = Paths.get(outputStr);
+        } else {
+            outputFile = Paths.get("book." + extension);
+        }
 
-        metadataLoader.loader(ebook, diretorioDosMD);
+        Ebook.Builder ebookBuilder = new Ebook.Builder()
+                .withFormat(format)
+                .withOutputFile(outputFile);
 
-        repository.findByDirectory(diretorioDosMD).forEach(chapter -> {
-            renderer.renderer(chapter);
-            ebook.addChapter(chapter);
-        });
+        metadataLoader.loader(ebookBuilder, diretorioDosMD);
+
+        repository.findByDirectory(diretorioDosMD)
+                .stream()
+                .map(renderer::renderer)
+                .forEach(ebookBuilder::addChapter);
+
+        Ebook ebook = ebookBuilder.build();
 
         BookGenerator generatorSelected = this.generators
                 .select(new GeneratedFormatLiteral(ebook.getFormat()))

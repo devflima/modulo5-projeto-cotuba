@@ -13,7 +13,7 @@ import java.util.Properties;
 public class MetadataLoaderImpl implements MetadataLoader {
 
     @Override
-    public void loader(Ebook ebook, Path diretorioDosMD) {
+    public void loader(Ebook.Builder builder, Path diretorioDosMD) {
         Path propertiesFile = diretorioDosMD.resolve("ebook.properties");
 
         String title = "Livro Sem Título";
@@ -30,8 +30,6 @@ public class MetadataLoaderImpl implements MetadataLoader {
             }
         }
 
-        ebook.setTitle(title);
-        ebook.setAuthor(author);
+        builder.withMetadata(title, author);
     }
-
 }

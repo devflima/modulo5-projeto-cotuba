@@ -1,6 +1,6 @@
 package br.com.unipds.repository;
 
-import br.com.unipds.domain.Chapter;
+import br.com.unipds.domain.ChapterDTO;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.io.IOException;
@@ -16,9 +16,9 @@ import java.util.stream.Stream;
 public class ChapterRepositoryImpl implements ChapterRepository {
 
     @Override
-    public List<Chapter> findByDirectory(Path diretorioDosMD) {
+    public List<ChapterDTO> findByDirectory(Path diretorioDosMD) {
         PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:**/*.md");
-        List<Chapter> chapters = new ArrayList<>();
+        List<ChapterDTO> chapters = new ArrayList<>();
 
         try(Stream<Path> streamMDs = Files.list(diretorioDosMD)){
             List<Path> arquivosMD = streamMDs.filter(matcher::matches).sorted().toList();
@@ -29,7 +29,7 @@ public class ChapterRepositoryImpl implements ChapterRepository {
 
             for(Path arquivo : arquivosMD) {
                 String content = Files.readString(arquivo);
-                chapters.add(new Chapter(arquivo, content));
+                chapters.add(new ChapterDTO(arquivo, content));
             }
 
             return chapters;

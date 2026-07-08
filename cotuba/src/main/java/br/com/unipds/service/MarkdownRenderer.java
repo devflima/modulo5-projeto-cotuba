@@ -1,7 +1,8 @@
 package br.com.unipds.service;
 
 import br.com.unipds.domain.Chapter;
+import br.com.unipds.domain.ChapterDTO;
 
 public interface MarkdownRenderer {
-    void renderer(Chapter chapter);
+    Chapter renderer(ChapterDTO chapter);
 }
