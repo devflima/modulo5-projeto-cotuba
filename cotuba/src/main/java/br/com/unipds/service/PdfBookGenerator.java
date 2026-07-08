@@ -1,6 +1,7 @@
 package br.com.unipds.service;
 
 import br.com.unipds.domain.Ebook;
+import br.com.unipds.domain.FormatEbook;
 import com.itextpdf.html2pdf.HtmlConverter;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfOutline;
@@ -12,13 +13,12 @@ import com.itextpdf.layout.element.IBlockElement;
 import com.itextpdf.layout.element.IElement;
 import com.itextpdf.layout.properties.AreaBreakType;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Named;
 
 import java.nio.file.Files;
 import java.util.List;
 
 @ApplicationScoped
-@Named("pdf")
+@GeneratedFormat(FormatEbook.PDF)
 public class PdfBookGenerator implements BookGenerator {
 
     @Override

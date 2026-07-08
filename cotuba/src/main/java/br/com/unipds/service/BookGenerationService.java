@@ -5,6 +5,8 @@ import br.com.unipds.domain.Ebook;
 import br.com.unipds.domain.FormatEbook;
 import br.com.unipds.repository.ChapterRepository;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Any;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
@@ -17,16 +19,14 @@ public class BookGenerationService {
     private final ChapterRepository repository;
     private final MetadataLoader metadataLoader;
     private final MarkdownRenderer renderer;
-    private final BookGenerator pdfGenerator;
-    private final BookGenerator epubGenerator;
+    private final Instance<BookGenerator> generators;
 
     @Deprecated
     protected BookGenerationService() {
         this.repository = null;
         this.metadataLoader = null;
         this.renderer = null;
-        this.pdfGenerator = null;
-        this.epubGenerator = null;
+        this.generators = null;
     }
 
     @Inject
@@ -34,13 +34,11 @@ public class BookGenerationService {
             ChapterRepository repository,
             MetadataLoader metadataLoader,
             MarkdownRenderer renderer,
-            @Named("pdf") BookGenerator pdfGenerator,
-            @Named("epub") BookGenerator epubGenerator) {
+            @Any Instance<BookGenerator> generators) {
         this.repository = repository;
         this.metadataLoader = metadataLoader;
         this.renderer = renderer;
-        this.pdfGenerator = pdfGenerator;
-        this.epubGenerator = epubGenerator;
+        this.generators = generators;
     }
 
     public void initGenerator(CliArgumentsDTO args) {
@@ -55,18 +53,19 @@ public class BookGenerationService {
                 : Paths.get("book." + format.name().toLowerCase());
 
         Ebook ebook = new Ebook(format, outputFile);
+
         metadataLoader.loader(ebook, diretorioDosMD);
+
         repository.findByDirectory(diretorioDosMD).forEach(chapter -> {
             renderer.renderer(chapter);
             ebook.addChapter(chapter);
         });
 
-        if(ebook.getFormat() == FormatEbook.PDF) {
-            pdfGenerator.generate(ebook);
-        } else if(ebook.getFormat() == FormatEbook.EPUB) {
-            epubGenerator.generate(ebook);
-        }
+        BookGenerator generatorSelected = this.generators
+                .select(new GeneratedFormatLiteral(ebook.getFormat()))
+                .get();
 
+        generatorSelected.generate(ebook);
     }
 
 }

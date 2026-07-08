@@ -1,7 +1,9 @@
 package br.com.unipds.cli;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import org.apache.commons.cli.*;
 
+@ApplicationScoped
 public class CliArgumentsParser {
 
     public CliArgumentsDTO parse(String[] args) {
